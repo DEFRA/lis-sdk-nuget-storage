@@ -35,8 +35,8 @@ public class AnimalRepository(IMongoDbClientFactory factory)
 {
     private readonly IMongoCollection<Animal> animals = factory.GetCollection<Animal>("animals");
 
-    public Task<Animal?> FindAsync(Guid id) =>
-        animals.Find(a => a.Id == id).FirstOrDefaultAsync();
+    public async Task<Animal?> FindAsync(Guid id) =>
+        await animals.Find(a => a.Id == id).FirstOrDefaultAsync();
 }
 ```
 

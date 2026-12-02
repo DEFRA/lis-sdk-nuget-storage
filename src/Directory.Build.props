@@ -7,7 +7,7 @@
     <Version Condition="'$(Version)' == ''">0.1.0</Version>
     <Authors>Defra</Authors>
     <Company>Defra</Company>
-    <PackageTags>defra;dotnet;livestock;database;postgres;efcore;mongodb</PackageTags>
+    <IsPackable>true</IsPackable>
 
     <PackageProjectUrl>https://github.com/DEFRA/lis-sdk-nuget-storage</PackageProjectUrl>
     <RepositoryUrl>https://github.com/DEFRA/lis-sdk-nuget-storage</RepositoryUrl>
@@ -16,12 +16,28 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <!-- README packed as the package readme. Projects with their own README.md override this in their Directory.Build.props. -->
     <PackageReadmeSource>$(MSBuildThisFileDirectory)../README.md</PackageReadmeSource>
   </PropertyGroup>
-  
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="$(AssemblyName).Tests" />
   </ItemGroup>

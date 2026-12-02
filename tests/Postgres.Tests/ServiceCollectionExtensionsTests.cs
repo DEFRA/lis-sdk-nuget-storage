@@ -95,6 +95,50 @@ public class ServiceCollectionExtensionsTests
     }
 
     /// <summary>
+    /// Verifies that IAM authentication keeps a stricter SSL mode set in the connection string.
+    /// </summary>
+    /// <param name="sslMode">The SSL mode in the connection string.</param>
+    [Theory]
+    [InlineData(SslMode.VerifyCA)]
+    [InlineData(SslMode.VerifyFull)]
+    public void AddPostgres_With_Iam_Should_Keep_Stricter_Ssl_Mode(SslMode sslMode)
+    {
+        // Arrange
+        using var provider = Build(
+            new()
+            {
+                ["Postgres:ReadWriteConnectionString"] = $"Host=rw-host;Database=test;Username=app;SslMode={sslMode}",
+                ["Postgres:UseIamAuthentication"] = "true",
+                ["Postgres:AwsRegion"] = "eu-west-2",
+            },
+            services => services.AddSingleton<AWSCredentials>(new BasicAWSCredentials("key", "secret")));
+
+        // Act
+        var readWrite = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnection.ReadWrite);
+
+        // Assert
+        new NpgsqlConnectionStringBuilder(readWrite.ConnectionString).SslMode.ShouldBe(sslMode);
+    }
+
+    /// <summary>
+    /// Verifies that calling <see cref="ServiceCollectionExtensions.AddPostgres"/> twice registers each pool once.
+    /// </summary>
+    [Fact]
+    public void AddPostgres_Should_Not_Duplicate_Pool_Registrations()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var configuration = new ConfigurationBuilder().Build();
+
+        // Act
+        services.AddPostgres(configuration);
+        services.AddPostgres(configuration);
+
+        // Assert
+        services.Count(d => d.ServiceType == typeof(NpgsqlDataSource)).ShouldBe(2);
+    }
+
+    /// <summary>
     /// Verifies that IAM authentication needs a username in the connection string.
     /// </summary>
     [Fact]

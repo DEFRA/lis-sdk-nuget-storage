@@ -11,6 +11,7 @@ using Amazon.Runtime.Credentials;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
@@ -44,10 +45,10 @@ public static class ServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddKeyedSingleton(
+        services.TryAddKeyedSingleton(
             PostgresConnection.ReadWrite,
             (sp, _) => CreateDataSource(sp, PostgresConnection.ReadWrite));
-        services.AddKeyedSingleton(
+        services.TryAddKeyedSingleton(
             PostgresConnection.ReadOnly,
             (sp, _) => CreateDataSource(sp, PostgresConnection.ReadOnly));
 
@@ -120,7 +121,12 @@ public static class ServiceCollectionExtensions
         PostgresOptions options)
     {
         var connectionStringBuilder = builder.ConnectionStringBuilder;
-        connectionStringBuilder.SslMode = SslMode.Require;
+
+        // Keep VerifyCA or VerifyFull if the connection string asks for it.
+        if (connectionStringBuilder.SslMode < SslMode.Require)
+        {
+            connectionStringBuilder.SslMode = SslMode.Require;
+        }
 
         var host = connectionStringBuilder.Host
                    ?? throw new InvalidOperationException("The connection string must set Host for IAM authentication.");

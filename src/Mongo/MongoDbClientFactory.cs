@@ -4,7 +4,6 @@
 
 namespace Defra.Livestock.Sdk.Storage.Mongo;
 
-using System.Diagnostics.CodeAnalysis;
 using Defra.Livestock.Sdk.Storage.Mongo.Configuration;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
@@ -13,7 +12,6 @@ using MongoDB.Driver;
 /// Default <see cref="IMongoDbClientFactory"/> implementation that creates a single
 /// <see cref="MongoClient"/> from <see cref="MongoConfig"/> and resolves the configured database.
 /// </summary>
-[ExcludeFromCodeCoverage]
 internal sealed class MongoDbClientFactory : IMongoDbClientFactory, IDisposable
 {
     private readonly IMongoDatabase mongoDatabase;
@@ -24,27 +22,10 @@ internal sealed class MongoDbClientFactory : IMongoDbClientFactory, IDisposable
     /// Initializes a new instance of the <see cref="MongoDbClientFactory"/> class.
     /// </summary>
     /// <param name="config">The MongoDB configuration options.</param>
-    /// <exception cref="ArgumentException">
-    /// Thrown when <see cref="MongoConfig.DatabaseUri"/> or <see cref="MongoConfig.DatabaseName"/> is null, empty or whitespace.
-    /// </exception>
     public MongoDbClientFactory(IOptions<MongoConfig> config)
     {
-        var uri = config.Value.DatabaseUri;
-        var databaseName = config.Value.DatabaseName;
-
-        if (string.IsNullOrWhiteSpace(uri))
-        {
-            throw new ArgumentException("MongoDB uri string cannot be empty");
-        }
-
-        if (string.IsNullOrWhiteSpace(databaseName))
-        {
-            throw new ArgumentException("MongoDB database name cannot be empty");
-        }
-
-        var settings = MongoClientSettings.FromConnectionString(uri);
-        client = new MongoClient(settings);
-        mongoDatabase = client.GetDatabase(databaseName);
+        client = new MongoClient(config.Value.DatabaseUri);
+        mongoDatabase = client.GetDatabase(config.Value.DatabaseName);
     }
 
     /// <inheritdoc/>

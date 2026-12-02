@@ -15,30 +15,6 @@ public class MongoDbClientFactoryTests
     private const string DatabaseName = "test-db";
 
     /// <summary>
-    /// Verifies that the constructor rejects an empty connection URI.
-    /// </summary>
-    /// <param name="uri">The invalid URI.</param>
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void Constructor_Should_Throw_When_Uri_Empty(string uri)
-    {
-        Should.Throw<ArgumentException>(() => CreateFactory(uri, DatabaseName));
-    }
-
-    /// <summary>
-    /// Verifies that the constructor rejects an empty database name.
-    /// </summary>
-    /// <param name="databaseName">The invalid database name.</param>
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void Constructor_Should_Throw_When_DatabaseName_Empty(string databaseName)
-    {
-        Should.Throw<ArgumentException>(() => CreateFactory(Uri, databaseName));
-    }
-
-    /// <summary>
     /// Verifies that the factory exposes the client, the configured database and its collections.
     /// </summary>
     [Fact]

@@ -65,7 +65,7 @@ dotnet tests/Mongo.Tests/bin/Debug/net10.0/Defra.Livestock.Sdk.Storage.Mongo.Tes
 
 ## Pipelines
 
-GitHub Actions use the composite actions under `actions/` in `DEFRA/lis-github-actions`. Every workflow pins these actions to the `v0.10.0` release commit (`90a6d6da2ab2d9caaf7ac11ef878017b51c09fd2`). Update all `uses:` references together when moving to a newer release.
+GitHub Actions use the composite actions under `actions/` in `DEFRA/lis-github-actions`. Every workflow pins these actions to the `v0.11.0` release commit (`5f5557f64c1344efb6ed44e482452f9cfe6bea51`). Update all `uses:` references together when moving to a newer release.
 
 | Workflow | Trigger | Configured behaviour |
 |---|---|---|

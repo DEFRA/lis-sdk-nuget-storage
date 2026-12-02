@@ -30,7 +30,8 @@ internal sealed class PostgresOptions
 
     /// <summary>
     /// Gets a value indicating whether to sign in with short-lived AWS IAM tokens instead of the password in the
-    /// connection string. When <see langword="true"/>, SSL is required.
+    /// connection string. When <see langword="true"/>, SSL is required; a stricter <c>SslMode</c> in the
+    /// connection string is kept.
     /// </summary>
     public bool UseIamAuthentication { get; init; }
 

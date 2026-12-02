@@ -105,7 +105,8 @@ come from them.
 }
 ```
 
-In this mode SSL is always required. Tokens are renewed every 10 minutes, and retried after 30
+In this mode SSL is always required. To also verify the server certificate, set
+`SslMode=VerifyFull` in the connection strings. Tokens are renewed every 10 minutes, and retried after 30
 seconds if renewal fails. AWS credentials come from an `AWSCredentials` instance registered in
 dependency injection, or otherwise from the default AWS credentials chain.
 
