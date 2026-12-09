@@ -15,21 +15,19 @@ public class MongoDbClientFactoryTests
     private const string DatabaseName = "test-db";
 
     /// <summary>
-    /// Verifies that the factory exposes the client, the configured database and its collections.
+    /// Verifies that the factory exposes the configured database and its collections.
     /// </summary>
     [Fact]
-    public void Factory_Should_Return_Client_Database_And_Collection()
+    public void Factory_Should_Return_Database_And_Collection()
     {
         // Arrange
         using var factory = CreateFactory(Uri, DatabaseName);
 
         // Act
-        var client = factory.GetClient();
         var database = factory.GetDatabase();
         var collection = factory.GetCollection<object>("animals");
 
         // Assert
-        client.ShouldNotBeNull();
         database.DatabaseNamespace.DatabaseName.ShouldBe(DatabaseName);
         collection.CollectionNamespace.FullName.ShouldBe($"{DatabaseName}.animals");
     }

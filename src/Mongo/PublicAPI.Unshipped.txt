@@ -1,6 +1,5 @@
 #nullable enable
 Defra.Livestock.Sdk.Storage.Mongo.IMongoDbClientFactory
-Defra.Livestock.Sdk.Storage.Mongo.IMongoDbClientFactory.GetClient() -> MongoDB.Driver.IMongoClient!
 Defra.Livestock.Sdk.Storage.Mongo.IMongoDbClientFactory.GetCollection<T>(string! collection) -> MongoDB.Driver.IMongoCollection<T>!
 Defra.Livestock.Sdk.Storage.Mongo.IMongoDbClientFactory.GetDatabase() -> MongoDB.Driver.IMongoDatabase!
 Defra.Livestock.Sdk.Storage.Mongo.ServiceCollectionExtensions

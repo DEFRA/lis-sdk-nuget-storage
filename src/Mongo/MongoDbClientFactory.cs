@@ -35,12 +35,6 @@ internal sealed class MongoDbClientFactory : IMongoDbClientFactory, IDisposable
     }
 
     /// <inheritdoc/>
-    public IMongoClient GetClient()
-    {
-        return client;
-    }
-
-    /// <inheritdoc/>
     public IMongoDatabase GetDatabase()
     {
         return mongoDatabase;

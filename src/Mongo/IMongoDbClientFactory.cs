@@ -12,12 +12,6 @@ using MongoDB.Driver;
 public interface IMongoDbClientFactory
 {
     /// <summary>
-    /// Gets the underlying MongoDB client.
-    /// </summary>
-    /// <returns>The <see cref="IMongoClient"/> used to connect to the MongoDB server.</returns>
-    IMongoClient GetClient();
-
-    /// <summary>
     /// Gets the configured MongoDB database.
     /// </summary>
     /// <returns>The <see cref="IMongoDatabase"/> for the configured database name.</returns>
