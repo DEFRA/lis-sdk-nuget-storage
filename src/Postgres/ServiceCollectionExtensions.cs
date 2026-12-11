@@ -29,7 +29,7 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Binds and validates <see cref="PostgresOptions"/> from the <see cref="PostgresOptions.SectionName"/>
     /// configuration section and registers a read-write and a read-only <see cref="NpgsqlDataSource"/> as keyed
-    /// singletons, keyed by <see cref="PostgresConnection"/>.
+    /// singletons, keyed by <see cref="PostgresConnectionType"/>.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configuration">The configuration to read the settings from.</param>
@@ -46,28 +46,28 @@ public static class ServiceCollectionExtensions
             .ValidateOnStart();
 
         services.TryAddKeyedSingleton(
-            PostgresConnection.ReadWrite,
-            (sp, _) => CreateDataSource(sp, PostgresConnection.ReadWrite));
+            PostgresConnectionType.ReadWrite,
+            (sp, _) => CreateDataSource(sp, PostgresConnectionType.ReadWrite));
         services.TryAddKeyedSingleton(
-            PostgresConnection.ReadOnly,
-            (sp, _) => CreateDataSource(sp, PostgresConnection.ReadOnly));
+            PostgresConnectionType.ReadOnly,
+            (sp, _) => CreateDataSource(sp, PostgresConnectionType.ReadOnly));
 
         return services;
     }
 
     /// <summary>
     /// Registers <typeparamref name="TContext"/> on the chosen connection pool, with retry on transient errors and
-    /// a 60 second command timeout. A <see cref="PostgresConnection.ReadOnly"/> context does not track entities.
+    /// a 60 second command timeout. A <see cref="PostgresConnectionType.ReadOnly"/> context does not track entities.
     /// Call <see cref="AddPostgres"/> first.
     /// </summary>
     /// <typeparam name="TContext">The <see cref="DbContext"/> to register.</typeparam>
     /// <param name="services">The service collection.</param>
-    /// <param name="connection">The connection pool the context uses.</param>
+    /// <param name="connectionType">The connection pool the context uses.</param>
     /// <param name="configure">Optional extra configuration for the context options.</param>
     /// <returns>The service collection, for chaining.</returns>
     public static IServiceCollection AddPostgresDbContext<TContext>(
         this IServiceCollection services,
-        PostgresConnection connection,
+        PostgresConnectionType connectionType,
         Action<DbContextOptionsBuilder>? configure = null)
         where TContext : DbContext
     {
@@ -76,14 +76,14 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<TContext>((sp, options) =>
         {
             options.UseNpgsql(
-                sp.GetRequiredKeyedService<NpgsqlDataSource>(connection),
+                sp.GetRequiredKeyedService<NpgsqlDataSource>(connectionType),
                 npgsql =>
                 {
                     npgsql.EnableRetryOnFailure(MaxRetryCount, MaxRetryDelay, errorCodesToAdd: null);
                     npgsql.CommandTimeout(CommandTimeoutSeconds);
                 });
 
-            if (connection == PostgresConnection.ReadOnly)
+            if (connectionType == PostgresConnectionType.ReadOnly)
             {
                 options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
             }
@@ -94,17 +94,17 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private static NpgsqlDataSource CreateDataSource(IServiceProvider sp, PostgresConnection connection)
+    private static NpgsqlDataSource CreateDataSource(IServiceProvider sp, PostgresConnectionType connectionType)
     {
         var options = sp.GetRequiredService<IOptions<PostgresOptions>>().Value;
 
-        var useReadOnly = connection == PostgresConnection.ReadOnly
+        var useReadOnly = connectionType == PostgresConnectionType.ReadOnly
                           && !string.IsNullOrWhiteSpace(options.ReadOnlyConnectionString);
         var connectionString = useReadOnly ? options.ReadOnlyConnectionString : options.ReadWriteConnectionString;
 
         var builder = new NpgsqlDataSourceBuilder(connectionString)
         {
-            Name = connection.ToString(),
+            Name = connectionType.ToString(),
         };
 
         if (options.UseIamAuthentication)

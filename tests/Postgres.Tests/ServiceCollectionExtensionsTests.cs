@@ -32,13 +32,13 @@ public class ServiceCollectionExtensionsTests
         });
 
         // Act
-        var readWrite = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnection.ReadWrite);
-        var readOnly = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnection.ReadOnly);
+        var readWrite = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnectionType.ReadWrite);
+        var readOnly = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnectionType.ReadOnly);
 
         // Assert
         readWrite.ConnectionString.ShouldContain("Host=rw-host");
         readOnly.ConnectionString.ShouldContain("Host=ro-host");
-        readWrite.ShouldBeSameAs(provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnection.ReadWrite));
+        readWrite.ShouldBeSameAs(provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnectionType.ReadWrite));
     }
 
     /// <summary>
@@ -51,7 +51,7 @@ public class ServiceCollectionExtensionsTests
         using var provider = Build(new() { ["Postgres:ReadWriteConnectionString"] = ReadWrite });
 
         // Act
-        var readOnly = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnection.ReadOnly);
+        var readOnly = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnectionType.ReadOnly);
 
         // Assert
         readOnly.ConnectionString.ShouldContain("Host=rw-host");
@@ -88,7 +88,7 @@ public class ServiceCollectionExtensionsTests
             services => services.AddSingleton<AWSCredentials>(new BasicAWSCredentials("key", "secret")));
 
         // Act
-        var readWrite = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnection.ReadWrite);
+        var readWrite = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnectionType.ReadWrite);
 
         // Assert
         new NpgsqlConnectionStringBuilder(readWrite.ConnectionString).SslMode.ShouldBe(SslMode.Require);
@@ -114,7 +114,7 @@ public class ServiceCollectionExtensionsTests
             services => services.AddSingleton<AWSCredentials>(new BasicAWSCredentials("key", "secret")));
 
         // Act
-        var readWrite = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnection.ReadWrite);
+        var readWrite = provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnectionType.ReadWrite);
 
         // Assert
         new NpgsqlConnectionStringBuilder(readWrite.ConnectionString).SslMode.ShouldBe(sslMode);
@@ -156,7 +156,7 @@ public class ServiceCollectionExtensionsTests
 
         // Act / Assert
         Should.Throw<InvalidOperationException>(
-            () => provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnection.ReadWrite));
+            () => provider.GetRequiredKeyedService<NpgsqlDataSource>(PostgresConnectionType.ReadWrite));
     }
 
     /// <summary>
@@ -173,8 +173,8 @@ public class ServiceCollectionExtensionsTests
                 ["Postgres:ReadOnlyConnectionString"] = ReadOnly,
             },
             services => services
-                .AddPostgresDbContext<WriteContext>(PostgresConnection.ReadWrite)
-                .AddPostgresDbContext<ReadContext>(PostgresConnection.ReadOnly));
+                .AddPostgresDbContext<WriteContext>(PostgresConnectionType.ReadWrite)
+                .AddPostgresDbContext<ReadContext>(PostgresConnectionType.ReadOnly));
         using var scope = provider.CreateScope();
 
         // Act
