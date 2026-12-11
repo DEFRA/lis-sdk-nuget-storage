@@ -1,0 +1,14 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <PackageReadmeSource>$(MSBuildThisFileDirectory)README.md</PackageReadmeSource>
+    <Description>PostgreSQL connection set-up for Livestock Information Service (LIS) .NET services: read-write and read-only pooled NpgsqlDataSource registrations, optional AWS IAM authentication, and an Entity Framework Core helper to put a DbContext on either pool.</Description>
+    <PackageTags>defra;dotnet;livestock;database;postgres;efcore</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.RDS" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+</Project>
